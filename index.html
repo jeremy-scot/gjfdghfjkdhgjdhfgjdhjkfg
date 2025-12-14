@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор досье и поиск по никнеймам</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: #000000;
+            color: #00ff00;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #111111;
+            border-radius: 10px;
+            border: 1px solid #00ff00;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+        
+        h1 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            color: #00aa00;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: #111111;
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #333333;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            background: #000000;
+            color: #00aa00;
+            border: 1px solid #333333;
+            padding: 15px 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 5px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .tab-button:hover {
+            color: #00ff00;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+        
+        .tab-button.active {
+            background: #002200;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: #111111;
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid #333333;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+        
+        .section-title {
+            color: #00ff00;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+        }
+        
+        .section-title i {
+            color: #00ff00;
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #00aa00;
+            font-size: 1.05rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: #000000;
+            color: #00ff00;
+            border: 1px solid #333333;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+            background: #001100;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+        
+        .btn {
+            background: #002200;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 16px 32px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn:hover {
+            background: #004400;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .btn-secondary {
+            background: #220022;
+            color: #ff00ff;
+            border: 1px solid #ff00ff;
+        }
+        
+        .btn-secondary:hover {
+            background: #440044;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+        
+        .btn-generate {
+            width: 100%;
+            margin-top: 20px;
+            justify-content: center;
+            padding: 18px;
+            font-size: 18px;
+        }
+        
+        .btn-small {
+            padding: 10px 18px;
+            font-size: 14px;
+        }
+        
+        .custom-fields-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px dashed #333333;
+        }
+        
+        .field-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            padding: 15px;
+            background: #000000;
+            border-radius: 5px;
+            border-left: 4px solid #00ff00;
+        }
+        
+        .field-container .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        .field-container label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toggle-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #000000;
+            border-radius: 5px;
+            border-left: 4px solid #ff00ff;
+            cursor: pointer;
+        }
+        
+        .toggle-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .toggle-label {
+            color: #00aa00;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .remove-field-btn {
+            background: #220000;
+            color: #ff5555;
+            border: 1px solid #ff5555;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .remove-field-btn:hover {
+            background: #440000;
+        }
+        
+        .random-dossier-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #000000;
+            border-radius: 5px;
+            border-left: 4px solid #ff00ff;
+        }
+        
+        .random-dossier-controls .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        /* Стили для вкладки поиска */
+        .search-container {
+            background: #111111;
+            border-radius: 10px;
+            padding: 30px;
+            border: 1px solid #333333;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .dork-examples {
+            background: #000000;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid #333333;
+        }
+        
+        .dork-examples h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .dork-examples ul {
+            padding-left: 22px;
+            color: #00aa00;
+        }
+        
+        .dork-examples li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .dork-examples code {
+            background: #002200;
+            color: #00ff00;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .search-results {
+            margin-top: 30px;
+        }
+        
+        .search-result-item {
+            background: #000000;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00ff00;
+            border: 1px solid #333333;
+        }
+        
+        .search-result-item h4 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .search-result-item p {
+            color: #00aa00;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .search-result-link {
+            color: #ff00ff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .search-result-link:hover {
+            text-decoration: underline;
+            color: #ff55ff;
+        }
+        
+        .search-info {
+            background: #000000;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff00ff;
+            border: 1px solid #333333;
+        }
+        
+        .search-info h3 {
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .search-info p {
+            color: #00aa00;
+            line-height: 1.6;
+        }
+        
+        /* Графы связей */
+        .graph-container {
+            width: 100%;
+            height: 700px;
+            background: #000000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333333;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.1);
+            position: relative;
+        }
+        
+        #graphCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        
+        .graph-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #111111;
+            border-radius: 10px;
+            padding: 22px;
+            border: 1px solid #333333;
+        }
+        
+        .graph-controls .btn {
+            padding: 12px 24px;
+        }
+        
+        .node-info {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: #111111;
+            border-radius: 10px;
+            padding: 25px;
+            width: 320px;
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            display: none;
+            z-index: 100;
+        }
+        
+        .node-info h3 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333333;
+            padding-bottom: 12px;
+            font-size: 1.4rem;
+        }
+        
+        .node-info input, .node-info textarea {
+            margin-bottom: 18px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: #00aa00;
+            font-size: 22px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-btn:hover {
+            color: #00ff00;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #00aa00;
+            font-size: 0.95rem;
+            border-top: 1px solid #333333;
+            margin-top: 40px;
+            background: #111111;
+            border-radius: 10px;
+        }
+        
+        .instructions {
+            background: #111111;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #333333;
+        }
+        
+        .instructions h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .instructions ul {
+            padding-left: 22px;
+            color: #00aa00;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .dossier-template {
+            background: #000000;
+            border-radius: 10px;
+            padding: 40px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            max-width: 950px;
+            margin: 0 auto;
+            color: #00ff00;
+        }
+        
+        .dossier-header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid #00ff00;
+            position: relative;
+        }
+        
+        .dossier-header::after {
+            content: 'CONFIDENTIAL';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000;
+            color: #00ff00;
+            padding: 5px 20px;
+            font-size: 12px;
+            letter-spacing: 3px;
+            border-radius: 3px;
+            border: 1px solid #00ff00;
+        }
+        
+        .dossier-title {
+            color: #00ff00;
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+        }
+        
+        .dossier-subtitle {
+            color: #00aa00;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+        
+        .dossier-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+        
+        .dossier-section {
+            margin-bottom: 25px;
+        }
+        
+        .dossier-section h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .dossier-item {
+            margin-bottom: 12px;
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(51, 51, 51, 0.5);
+        }
+        
+        .dossier-label {
+            font-weight: 700;
+            color: #00aa00;
+            min-width: 200px;
+            font-size: 1.05rem;
+        }
+        
+        .dossier-value {
+            color: #ffffff;
+            flex: 1;
+            font-size: 1.05rem;
+        }
+        
+        .photo-placeholder {
+            width: 200px;
+            height: 240px;
+            background: #111111;
+            margin: 0 auto 25px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00aa00;
+            font-size: 14px;
+            border: 3px solid #333333;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+            flex-direction: column;
+        }
+        
+        .dossier-footer {
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid #333333;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #000000;
+            border-radius: 10px;
+            padding: 35px;
+            max-width: 1000px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #00ff00;
+        }
+        
+        .modal-title {
+            color: #00ff00;
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+        }
+        
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #00aa00;
+            font-size: 28px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: #00ff00;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-download {
+            background: #002200;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+        }
+        
+        @media (max-width: 992px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .dossier-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-container {
+                height: 550px;
+            }
+            
+            .dossier-item {
+                flex-direction: column;
+            }
+            
+            .dossier-label {
+                min-width: auto;
+                margin-bottom: 5px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .random-dossier-controls {
+                flex-direction: column;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .graph-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .graph-controls .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .modal-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .node-info {
+                width: 90%;
+                right: 5%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-button {
+                width: 90%;
+                margin: 5px 0;
+                justify-content: center;
+            }
+        }
+        
+        /* Терминальный эффект для текста */
+        .terminal-text {
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+        }
+        
+        .glitch {
+            position: relative;
+            animation: glitch 5s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            2% { transform: translate(-2px, 2px); }
+            4% { transform: translate(-2px, -2px); }
+            6% { transform: translate(2px, 2px); }
+            8% { transform: translate(2px, -2px); }
+            10% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="glitch"><i class="fas fa-user-secret"></i> Генератор досье и поиск по никнеймам</h1>
+            <p class="subtitle terminal-text">Создавайте профессиональные досье с полным контролем над полями и выполняйте поиск информации в интернете</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-button active" data-tab="dossier-tab">
+                <i class="fas fa-file-alt"></i> Генератор досье
+            </button>
+            <button class="tab-button" data-tab="graph-tab">
+                <i class="fas fa-project-diagram"></i> Графы связей
+            </button>
+            <button class="tab-button" data-tab="search-tab">
+                <i class="fas fa-search"></i> Поиск
+            </button>
+        </div>
+        
+        <!-- Вкладка генератора досье -->
+        <div class="tab-content active" id="dossier-tab">
+            <div class="app-container">
+                <section class="input-section">
+                    <h2 class="section-title"><i class="fas fa-edit"></i> Введите данные для досье</h2>
+                    
+                    <div class="toggle-fields-container" id="toggleFieldsContainer">
+                        <!-- Переключатели полей будут добавляться здесь -->
+                    </div>
+                    
+                    <div id="fieldsContainer">
+                        <!-- Поля будут добавляться динамически -->
+                    </div>
+                    
+                    <div class="custom-fields-section">
+                        <h3 class="section-title" style="font-size: 1.4rem; margin-top: 0;">
+                            <i class="fas fa-plus-circle"></i> Кастомные поля
+                        </h3>
+                        <div id="customFieldsContainer">
+                            <!-- Кастомные поля будут добавляться здесь -->
+                        </div>
+                        <button class="btn btn-small" id="addCustomFieldBtn">
+                            <i class="fas fa-plus"></i> Добавить поле
+                        </button>
+                    </div>
+                    
+                    <div class="random-dossier-controls">
+                        <div class="form-group">
+                            <label for="randomGender"><i class="fas fa-venus-mars"></i> Пол для рандома</label>
+                            <select id="randomGender">
+                                <option value="any">Любой</option>
+                                <option value="мужской">Мужской</option>
+                                <option value="женский">Женский</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="randomCountry"><i class="fas fa-globe"></i> Страна для рандома</label>
+                            <select id="randomCountry">
+                                <option value="any">Любая</option>
+                                <option value="Россия">Россия</option>
+                                <option value="Украина">Украина</option>
+                                <option value="Беларусь">Беларусь</option>
+                                <option value="Казахстан">Казахстан</option>
+                                <option value="США">США</option>
+                                <option value="Германия">Германия</option>
+                                <option value="Франция">Франция</option>
+                                <option value="Великобритания">Великобритания</option>
+                                <option value="Китай">Китай</option>
+                                <option value="Япония">Япония</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" id="generateRandomBtn">
+                            <i class="fas fa-random"></i> Рандомное досье
+                        </button>
+                    </div>
+                    
+                    <button class="btn btn-generate" id="generateBtn">
+                        <i class="fas fa-file-contract"></i> Создать досье
+                    </button>
+                </section>
+                
+                <section class="input-section">
+                    <h2 class="section-title"><i class="fas fa-info-circle"></i> Информация</h2>
+                    
+                    <div class="instructions">
+                        <h3>Как использовать генератор досье:</h3>
+                        <ul class="terminal-text">
+                            <li>Включите/отключите стандартные поля с помощью переключателей</li>
+                            <li>Заполните все необходимые поля в форме слева</li>
+                            <li>Добавьте кастомные поля при необходимости</li>
+                            <li>Нажмите кнопку "Создать досье" для генерации</li>
+                            <li>Досье откроется в модальном окне в формате, готовом для скачивания</li>
+                            <li>Скачайте досье как изображение (PNG) или распечатайте его</li>
+                            <li>Используйте "Рандомное досье" для генерации случайных данных</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h3>Новые возможности:</h3>
+                        <ul class="terminal-text">
+                            <li>Управление стандартными полями - включайте/отключайте нужные поля</li>
+                            <li>Добавление кастомных полей для любой дополнительной информации</li>
+                            <li>Скачивание досье в виде изображения PNG</li>
+                            <li>Генерация случайных досье с выбором пола и страны</li>
+                            <li>Телефонные номера соответствуют выбранной стране</li>
+                            <li>Хакерский дизайн в стиле терминала</li>
+                            <li>Для анализа связей между людьми перейдите во вкладку "Графы связей"</li>
+                            <li>Для поиска информации в интернете перейдите во вкладку "Поиск"</li>
+                        </ul>
+                    </div>
+                    
+                    <button class="btn btn-secondary" id="fillExampleBtn" style="width: 100%; margin-top: 20px;">
+                        <i class="fas fa-magic"></i> Заполнить примером
+                    </button>
+                </section>
+            </div>
+        </div>
+        
+        <!-- Вкладка графов связей -->
+        <div class="tab-content" id="graph-tab">
+            <div class="instructions">
+                <h3><i class="fas fa-project-diagram"></i> Инструмент для создания графов связей</h3>
+                <p class="terminal-text">Создавайте узлы (людей) и соединяйте их линиями (связями) для визуализации отношений между персонами.</p>
+                <ul class="terminal-text">
+                    <li><strong>Двойной клик</strong> на поле графа создает новый узел</li>
+                    <li><strong>Клик на узел</strong> выделяет его для редактирования</li>
+                    <li><strong>Перетаскивание узла</strong> изменяет его положение</li>
+                    <li><strong>Выделите два узла</strong> и нажмите "Соединить" чтобы создать связь</li>
+                    <li><strong>Клик на связь</strong> позволяет изменить её тип</li>
+                    <li>Используйте <strong>"Удалить выбранное"</strong> для удаления узлов и связей</li>
+                </ul>
+            </div>
+            
+            <div class="graph-controls">
+                <button class="btn" id="addNodeBtn">
+                    <i class="fas fa-plus-circle"></i> Добавить узел
+                </button>
+                <button class="btn" id="connectNodesBtn">
+                    <i class="fas fa-link"></i> Соединить узлы
+                </button>
+                <button class="btn" id="deleteSelectedBtn">
+                    <i class="fas fa-trash"></i> Удалить выбранное
+                </button>
+                <button class="btn btn-secondary" id="clearGraphBtn">
+                    <i class="fas fa-broom"></i> Очистить граф
+                </button>
+                <button class="btn btn-secondary" id="saveGraphBtn">
+                    <i class="fas fa-save"></i> Сохранить граф
+                </button>
+                <button class="btn btn-secondary" id="loadGraphBtn">
+                    <i class="fas fa-folder-open"></i> Загрузить граф
+                </button>
+            </div>
+            
+            <div class="graph-container">
+                <canvas id="graphCanvas"></canvas>
+                <div class="node-info" id="nodeInfo">
+                    <button class="close-btn" id="closeNodeInfo">&times;</button>
+                    <h3>Редактирование узла</h3>
+                    <div class="form-group">
+                        <label for="nodeName">Имя</label>
+                        <input type="text" id="nodeName" placeholder="Иванов И.И.">
+                    </div>
+                    <div class="form-group">
+                        <label for="nodeRole">Роль / Статус</label>
+                        <input type="text" id="nodeRole" placeholder="Подозреваемый">
+                    </div>
+                    <div class="form-group">
+                        <label for="nodeColor">Цвет узла</label>
+                        <input type="color" id="nodeColor" value="#00ff00">
+                    </div>
+                    <div class="form-group">
+                        <label for="nodeNotes">Заметки</label>
+                        <textarea id="nodeNotes" placeholder="Дополнительная информация..."></textarea>
+                    </div>
+                    <button class="btn" id="saveNodeBtn">
+                        <i class="fas fa-save"></i> Сохранить изменения
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка поиска -->
+        <div class="tab-content" id="search-tab">
+            <div class="search-container">
+                <h2 class="section-title"><i class="fas fa-search"></i> Поиск информации по никнеймам</h2>
+                
+                <div class="search-info">
+                    <h3>Google Dorks для поиска информации</h3>
+                    <p class="terminal-text">Используйте эти поисковые запросы для поиска информации о пользователях в интернете. Вставьте никнейм в поле ниже и выберите тип поиска.</p>
+                </div>
+                
+                <div class="search-form">
+                    <div class="form-group search-input">
+                        <label for="nicknameSearch"><i class="fas fa-user-tag"></i> Никнейм для поиска</label>
+                        <input type="text" id="nicknameSearch" placeholder="Введите никнейм (например: john_doe, xXxProGamerxXx)">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchType"><i class="fas fa-filter"></i> Тип поиска</label>
+                        <select id="searchType">
+                            <option value="all">Все источники</option>
+                            <option value="social">Социальные сети</option>
+                            <option value="forums">Форумы и сайты</option>
+                            <option value="code">Код и репозитории</option>
+                            <option value="leaks">Утечки данных</option>
+                        </select>
+                    </div>
+                    <button class="btn" id="searchBtn" style="align-self: flex-end;">
+                        <i class="fas fa-search"></i> Начать поиск
+                    </button>
+                </div>
+                
+                <div id="searchResults" class="search-results">
+                    <!-- Результаты поиска будут отображаться здесь -->
+                </div>
+                
+                <div class="dork-examples">
+                    <h3>Примеры Google Dorks для поиска:</h3>
+                    <ul class="terminal-text">
+                        <li><code>"никнейм" site:instagram.com</code> - поиск в Instagram</li>
+                        <li><code>"никнейм" site:twitter.com</code> - поиск в Twitter/X</li>
+                        <li><code>"никнейм" site:vk.com</code> - поиск во ВКонтакте</li>
+                        <li><code>"никнейм" site:github.com</code> - поиск на GitHub</li>
+                        <li><code>"никнейм" site:reddit.com</code> - поиск на Reddit</li>
+                        <li><code>"никнейм" filetype:pdf</code> - поиск в PDF документах</li>
+                        <li><code>intext:"никнейм" inurl:profile</code> - поиск на страницах профилей</li>
+                        <li><code>"@никнейм" site:pastebin.com</code> - поиск на Pastebin</li>
+                        <li><code>"никнейм" site:forum.*</code> - поиск на форумах</li>
+                        <li><code>"никнейм" site:*.ru</code> - поиск на русскоязычных сайтах</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p class="terminal-text">Генератор досье и поиск по никнеймам © 2023 | Все данные хранятся только в вашем браузере</p>
+        </footer>
+    </div>
+    
+    <!-- Модальное окно для отображения досье -->
+    <div class="modal" id="dossierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title"><i class="fas fa-file-alt"></i> ДОСЬЕ</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            
+            <div id="dossierOutput" class="dossier-template">
+                <!-- Сюда будет вставлено содержимое досье -->
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-download" id="downloadDossierBtn">
+                    <i class="fas fa-download"></i> Скачать как PNG
+                </button>
+                <button class="btn" id="printDossierBtn">
+                    <i class="fas fa-print"></i> Печать / PDF
+                </button>
+                <button class="btn btn-secondary" id="closeDossierBtn">
+                    <i class="fas fa-times"></i> Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Управление вкладками ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    
+                    // Убираем активный класс со всех кнопок и вкладок
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Добавляем активный класс нажатой кнопке и соответствующей вкладке
+                    button.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // Обновляем размеры канваса при переключении вкладок
+                    if (tabId === 'graph-tab') {
+                        setTimeout(() => {
+                            resizeCanvas();
+                            drawGraph();
+                        }, 100);
+                    }
+                });
+            });
+            
+            // Инициализируем поля досье
+            initDossierFields();
+            
+            // Заполняем пример данных при загрузке
+            fillExampleData();
+            
+            // Назначаем обработчики для генератора досье
+            document.getElementById('generateBtn').addEventListener('click', generateDossier);
+            document.getElementById('fillExampleBtn').addEventListener('click', fillExampleData);
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('closeDossierBtn').addEventListener('click', closeModal);
+            document.getElementById('printDossierBtn').addEventListener('click', printDossier);
+            document.getElementById('downloadDossierBtn').addEventListener('click', downloadDossierAsImage);
+            document.getElementById('addCustomFieldBtn').addEventListener('click', addCustomField);
+            document.getElementById('generateRandomBtn').addEventListener('click', generateRandomDossier);
+            
+            // Назначаем обработчики для поиска
+            document.getElementById('searchBtn').addEventListener('click', performSearch);
+            document.getElementById('nicknameSearch').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // Назначаем обработчики для графов связей
+            initGraphTool();
+        });
+        
+        // ==================== Управление полями досье ====================
+        let dossierFields = [];
+        let customFields = [];
+        
+        // Базы данных для генерации случайных данных с исправленными телефонными кодами
+        const randomData = {
+            maleFirstNames: ['Александр', 'Дмитрий', 'Михаил', 'Сергей', 'Андрей', 'Алексей', 'Иван', 'Максим', 'Евгений', 'Владимир', 'Артем', 'Илья', 'Кирилл', 'Никита', 'Павел', 'Роман', 'Олег', 'Юрий', 'Георгий', 'Станислав'],
+            femaleFirstNames: ['Елена', 'Ольга', 'Наталья', 'Анна', 'Мария', 'Светлана', 'Ирина', 'Татьяна', 'Екатерина', 'Юлия', 'Александра', 'Дарья', 'Марина', 'Виктория', 'Ксения', 'Евгения', 'Алиса', 'Валерия', 'Полина', 'Маргарита'],
+            lastNames: ['Иванов', 'Петров', 'Сидоров', 'Смирнов', 'Кузнецов', 'Попов', 'Васильев', 'Павлов', 'Семенов', 'Голубев', 'Виноградов', 'Богданов', 'Воробьев', 'Федоров', 'Михайлов', 'Беляев', 'Тарасов', 'Белов', 'Комаров', 'Орлов'],
+            malePatronymics: ['Александрович', 'Дмитриевич', 'Михайлович', 'Сергеевич', 'Андреевич', 'Алексеевич', 'Иванович', 'Максимович', 'Евгеньевич', 'Владимирович'],
+            femalePatronymics: ['Александровна', 'Дмитриевна', 'Михайловна', 'Сергеевна', 'Андреевна', 'Алексеевна', 'Ивановна', 'Максимовна', 'Евгеньевна', 'Владимировна'],
+            nationalities: ['Русский', 'Украинец', 'Белорус', 'Казах', 'Американец', 'Немец', 'Француз', 'Англичанин', 'Китаец', 'Японец'],
+            // Телефонные коды по странам
+            phoneCodes: {
+                'Россия': '+7',
+                'Украина': '+380',
+                'Беларусь': '+375',
+                'Казахстан': '+7',
+                'США': '+1',
+                'Германия': '+49',
+                'Франция': '+33',
+                'Великобритания': '+44',
+                'Китай': '+86',
+                'Япония': '+81'
+            },
+            cities: {
+                'Россия': ['Москва', 'Санкт-Петербург', 'Новосибирск', 'Екатеринбург', 'Казань', 'Нижний Новгород', 'Челябинск', 'Самара', 'Омск', 'Ростов-на-Дону'],
+                'Украина': ['Киев', 'Харьков', 'Одесса', 'Днепр', 'Донецк', 'Запорожье', 'Львов', 'Кривой Рог', 'Николаев', 'Мариуполь'],
+                'Беларусь': ['Минск', 'Гомель', 'Могилев', 'Витебск', 'Гродно', 'Брест', 'Бобруйск', 'Барановичи', 'Борисов', 'Пинск'],
+                'Казахстан': ['Астана', 'Алматы', 'Шымкент', 'Караганда', 'Актобе', 'Тараз', 'Павлодар', 'Усть-Каменогорск', 'Семей', 'Кызылорда'],
+                'США': ['Нью-Йорк', 'Лос-Анджелес', 'Чикаго', 'Хьюстон', 'Финикс', 'Филадельфия', 'Сан-Антонио', 'Сан-Диего', 'Даллас', 'Сан-Хосе'],
+                'Германия': ['Берлин', 'Гамбург', 'Мюнхен', 'Кёльн', 'Франкфурт', 'Штутгарт', 'Дюссельдорф', 'Дортмунд', 'Эссен', 'Лейпциг'],
+                'Франция': ['Париж', 'Марсель', 'Лион', 'Тулуза', 'Ницца', 'Нант', 'Страсбург', 'Монпелье', 'Бордо', 'Лилль'],
+                'Великобритания': ['Лондон', 'Бирмингем', 'Манчестер', 'Ливерпуль', 'Глазго', 'Шеффилд', 'Лидс', 'Эдинбург', 'Бристоль', 'Белфаст'],
+                'Китай': ['Пекин', 'Шанхай', 'Гуанчжоу', 'Шэньчжэнь', 'Тяньцзинь', 'Чунцин', 'Ухань', 'Чэнду', 'Нанкин', 'Сиань'],
+                'Япония': ['Токио', 'Иокогама', 'Осака', 'Нагоя', 'Саппоро', 'Кобе', 'Киото', 'Фукуока', 'Кавасаки', 'Сайтама']
+            },
+            occupations: ['Программист', 'Врач', 'Учитель', 'Инженер', 'Юрист', 'Бухгалтер', 'Менеджер', 'Дизайнер', 'Архитектор', 'Психолог', 'Журналист', 'Переводчик', 'Экономист', 'Маркетолог', 'Аналитик', 'Строитель', 'Водитель', 'Повар', 'Парикмахер', 'Спортсмен'],
+            descriptions: [
+                'Среднего роста, спортивного телосложения. Увлекается программированием и чтением. Ответственный, пунктуальный, коммуникабельный.',
+                'Высокий, худощавого телосложения. Интересуется наукой и технологиями. Спокойный, рассудительный, немного замкнутый.',
+                'Низкого роста, полноватый. Увлекается кулинарией и путешествиями. Общительный, жизнерадостный, иногда импульсивный.',
+                'Среднего роста, мускулистый. Занимается спортом, увлекается автомобилями. Решительный, уверенный в себе, иногда упрямый.',
+                'Высокий, стройный. Интересуется искусством и музыкой. Творческий, мечтательный, эмоциональный.',
+                'Низкого роста, хрупкого телосложения. Увлекается наукой и исследованиями. Умный, внимательный к деталям, немного рассеянный.',
+                'Среднего роста, крепкого телосложения. Занимается туризмом и фотографией. Активный, общительный, оптимистичный.',
+                'Высокий, атлетического телосложения. Увлекается спортом и здоровым образом жизни. Дисциплинированный, целеустремленный, серьезный.'
+            ]
+        };
+        
+        function initDossierFields() {
+            // Определяем стандартные поля досье
+            dossierFields = [
+                {
+                    id: 'fullName',
+                    label: 'ФИО',
+                    type: 'text',
+                    placeholder: 'Иванов Иван Иванович',
+                    icon: 'fas fa-user',
+                    enabled: true,
+                    required: true,
+                    value: ''
+                },
+                {
+                    id: 'birthDate',
+                    label: 'Дата рождения',
+                    type: 'date',
+                    placeholder: '',
+                    icon: 'fas fa-birthday-cake',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'gender',
+                    label: 'Пол',
+                    type: 'select',
+                    options: ['', 'мужской', 'женский'],
+                    optionLabels: ['Выберите пол', 'Мужской', 'Женский'],
+                    icon: 'fas fa-venus-mars',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'nationality',
+                    label: 'Национальность',
+                    type: 'text',
+                    placeholder: 'Русский',
+                    icon: 'fas fa-globe',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'address',
+                    label: 'Адрес',
+                    type: 'text',
+                    placeholder: 'г. Москва, ул. Примерная, д. 1',
+                    icon: 'fas fa-home',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'education',
+                    label: 'Образование',
+                    type: 'select',
+                    options: ['', 'среднее', 'среднее специальное', 'высшее', 'ученая степень'],
+                    optionLabels: ['Выберите образование', 'Среднее', 'Среднее специальное', 'Высшее', 'Ученая степень'],
+                    icon: 'fas fa-graduation-cap',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'occupation',
+                    label: 'Род занятий',
+                    type: 'text',
+                    placeholder: 'Программист',
+                    icon: 'fas fa-briefcase',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'status',
+                    label: 'Семейное положение',
+                    type: 'select',
+                    options: ['', 'холост/не замужем', 'женат/замужем', 'в разводе', 'вдовец/вдова'],
+                    optionLabels: ['Выберите статус', 'Холост/не замужем', 'Женат/замужем', 'В разводе', 'Вдовец/вдова'],
+                    icon: 'fas fa-heart',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                },
+                {
+                    id: 'description',
+                    label: 'Дополнительная информация',
+                    type: 'textarea',
+                    placeholder: 'Особые приметы, увлечения, характер, связи и т.д.',
+                    icon: 'fas fa-sticky-note',
+                    enabled: true,
+                    required: false,
+                    value: ''
+                }
+            ];
+            
+            // Загружаем сохраненные кастомные поля
+            loadCustomFieldsFromStorage();
+            
+            // Загружаем состояние полей из localStorage
+            loadFieldsStateFromStorage();
+            
+            // Отображаем поля
+            renderFields();
+        }
+        
+        function renderFields() {
+            const toggleContainer = document.getElementById('toggleFieldsContainer');
+            const fieldsContainer = document.getElementById('fieldsContainer');
+            
+            // Очищаем контейнеры
+            toggleContainer.innerHTML = '';
+            fieldsContainer.innerHTML = '';
+            
+            // Добавляем заголовок для переключателей
+            const toggleTitle = document.createElement('h3');
+            toggleTitle.className = 'section-title';
+            toggleTitle.style.fontSize = '1.4rem';
+            toggleTitle.style.marginTop = '0';
+            toggleTitle.innerHTML = '<i class="fas fa-toggle-on"></i> Управление полями';
+            toggleContainer.appendChild(toggleTitle);
+            
+            // Создаем переключатели для каждого поля
+            dossierFields.forEach(field => {
+                // Создаем переключатель
+                const toggleDiv = document.createElement('div');
+                toggleDiv.className = 'toggle-field';
+                toggleDiv.innerHTML = `
+                    <input type="checkbox" class="toggle-checkbox" id="toggle_${field.id}" ${field.enabled ? 'checked' : ''}>
+                    <label class="toggle-label" for="toggle_${field.id}">
+                        <i class="${field.icon}"></i> ${field.label}
+                    </label>
+                    ${field.required ? '<span style="color: #ff5555; font-size: 12px;">(обязательно)</span>' : ''}
+                `;
+                
+                // Добавляем обработчик события для переключателя
+                const checkbox = toggleDiv.querySelector('.toggle-checkbox');
+                checkbox.addEventListener('change', function() {
+                    field.enabled = this.checked;
+                    renderFields();
+                    saveFieldsStateToStorage();
+                });
+                
+                toggleContainer.appendChild(toggleDiv);
+                
+                // Если поле включено, отображаем его в форме
+                if (field.enabled) {
+                    const fieldDiv = document.createElement('div');
+                    fieldDiv.className = 'field-container';
+                    
+                    let fieldHTML = `
+                        <div class="form-group" style="flex: 1;">
+                            <label for="${field.id}"><i class="${field.icon}"></i> ${field.label}</label>
+                    `;
+                    
+                    if (field.type === 'text') {
+                        fieldHTML += `
+                            <input type="text" id="${field.id}" placeholder="${field.placeholder}" value="${field.value}">
+                        `;
+                    } else if (field.type === 'date') {
+                        fieldHTML += `
+                            <input type="date" id="${field.id}" value="${field.value}">
+                        `;
+                    } else if (field.type === 'select') {
+                        fieldHTML += `
+                            <select id="${field.id}">
+                        `;
+                        field.options.forEach((option, index) => {
+                            fieldHTML += `
+                                <option value="${option}" ${field.value === option ? 'selected' : ''}>
+                                    ${field.optionLabels[index]}
+                                </option>
+                            `;
+                        });
+                        fieldHTML += `</select>`;
+                    } else if (field.type === 'textarea') {
+                        fieldHTML += `
+                            <textarea id="${field.id}" placeholder="${field.placeholder}">${field.value}</textarea>
+                        `;
+                    }
+                    
+                    fieldHTML += `</div>`;
+                    
+                    // Добавляем кнопку удаления только для необязательных полей
+                    if (!field.required) {
+                        fieldHTML += `
+                            <button class="remove-field-btn" data-field-id="${field.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    }
+                    
+                    fieldDiv.innerHTML = fieldHTML;
+                    fieldsContainer.appendChild(fieldDiv);
+                    
+                    // Добавляем обработчик события для поля ввода
+                    const inputElement = fieldDiv.querySelector(`#${field.id}`);
+                    inputElement.addEventListener('input', function() {
+                        field.value = this.value;
+                        saveFieldsStateToStorage();
+                    });
+                    
+                    // Добавляем обработчик события для кнопки удаления
+                    if (!field.required) {
+                        const removeBtn = fieldDiv.querySelector('.remove-field-btn');
+                        removeBtn.addEventListener('click', function() {
+                            const fieldId = this.getAttribute('data-field-id');
+                            disableField(fieldId);
+                        });
+                    }
+                }
+            });
+            
+            // Отображаем кастомные поля
+            renderCustomFields();
+        }
+        
+        function disableField(fieldId) {
+            const field = dossierFields.find(f => f.id === fieldId);
+            if (field) {
+                field.enabled = false;
+                field.value = '';
+                renderFields();
+                saveFieldsStateToStorage();
+            }
+        }
+        
+        // ==================== Кастомные поля ====================
+        function addCustomField() {
+            const fieldId = 'custom_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const newField = {
+                id: fieldId,
+                label: 'Новое поле',
+                value: '',
+                type: 'text'
+            };
+            
+            customFields.push(newField);
+            renderCustomFields();
+            saveCustomFieldsToStorage();
+        }
+        
+        function removeCustomField(fieldId) {
+            customFields = customFields.filter(field => field.id !== fieldId);
+            renderCustomFields();
+            saveCustomFieldsToStorage();
+        }
+        
+        function updateCustomField(fieldId, property, value) {
+            const field = customFields.find(f => f.id === fieldId);
+            if (field) {
+                field[property] = value;
+                saveCustomFieldsToStorage();
+            }
+        }
+        
+        function renderCustomFields() {
+            const container = document.getElementById('customFieldsContainer');
+            container.innerHTML = '';
+            
+            customFields.forEach(field => {
+                const fieldElement = document.createElement('div');
+                fieldElement.className = 'field-container';
+                fieldElement.innerHTML = `
+                    <div class="form-group" style="flex: 1;">
+                        <input type="text" class="custom-field-label" placeholder="Название поля" value="${field.label}" 
+                               onchange="updateCustomField('${field.id}', 'label', this.value)">
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <input type="text" class="custom-field-value" placeholder="Значение" value="${field.value}" 
+                               oninput="updateCustomField('${field.id}', 'value', this.value)">
+                    </div>
+                    <button class="remove-field-btn" onclick="removeCustomField('${field.id}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                container.appendChild(fieldElement);
+            });
+            
+            // Если нет кастомных полей, показываем сообщение
+            if (customFields.length === 0) {
+                const noFieldsMsg = document.createElement('div');
+                noFieldsMsg.className = 'instructions';
+                noFieldsMsg.style.marginTop = '15px';
+                noFieldsMsg.style.padding = '15px';
+                noFieldsMsg.innerHTML = '<p>Кастомные поля не добавлены. Нажмите "Добавить поле" чтобы создать свое поле.</p>';
+                container.appendChild(noFieldsMsg);
+            }
+        }
+        
+        function saveFieldsStateToStorage() {
+            const fieldsState = dossierFields.map(field => ({
+                id: field.id,
+                enabled: field.enabled,
+                value: field.value
+            }));
+            localStorage.setItem('dossierFieldsState', JSON.stringify(fieldsState));
+        }
+        
+        function loadFieldsStateFromStorage() {
+            const savedState = localStorage.getItem('dossierFieldsState');
+            if (savedState) {
+                try {
+                    const fieldsState = JSON.parse(savedState);
+                    fieldsState.forEach(savedField => {
+                        const field = dossierFields.find(f => f.id === savedField.id);
+                        if (field) {
+                            field.enabled = savedField.enabled;
+                            field.value = savedField.value;
+                        }
+                    });
+                } catch (error) {
+                    console.error('Ошибка загрузки состояния полей:', error);
+                }
+            }
+        }
+        
+        function saveCustomFieldsToStorage() {
+            localStorage.setItem('customFields', JSON.stringify(customFields));
+        }
+        
+        function loadCustomFieldsFromStorage() {
+            const savedFields = localStorage.getItem('customFields');
+            if (savedFields) {
+                try {
+                    customFields = JSON.parse(savedFields);
+                } catch (error) {
+                    console.error('Ошибка загрузки кастомных полей:', error);
+                    customFields = [];
+                }
+            }
+        }
+        
+        // ==================== Генератор случайных досье с исправленными телефонами ====================
+        function generateRandomDossier() {
+            const selectedGender = document.getElementById('randomGender').value;
+            const selectedCountry = document.getElementById('randomCountry').value;
+            
+            // Определяем пол
+            let gender;
+            if (selectedGender === 'any') {
+                gender = Math.random() > 0.5 ? 'мужской' : 'женский';
+            } else {
+                gender = selectedGender;
+            }
+            
+            // Генерируем ФИО в зависимости от пола
+            let firstName, lastName, patronymic, fullName;
+            
+            lastName = randomData.lastNames[Math.floor(Math.random() * randomData.lastNames.length)];
+            
+            if (gender === 'мужской') {
+                firstName = randomData.maleFirstNames[Math.floor(Math.random() * randomData.maleFirstNames.length)];
+                patronymic = randomData.malePatronymics[Math.floor(Math.random() * randomData.malePatronymics.length)];
+            } else {
+                firstName = randomData.femaleFirstNames[Math.floor(Math.random() * randomData.femaleFirstNames.length)];
+                patronymic = randomData.femalePatronymics[Math.floor(Math.random() * randomData.femalePatronymics.length)];
+            }
+            
+            fullName = `${lastName} ${firstName} ${patronymic}`;
+            
+            // Генерируем дату рождения (возраст от 18 до 65 лет)
+            const currentYear = new Date().getFullYear();
+            const age = Math.floor(Math.random() * 47) + 18; // 18-65 лет
+            const birthYear = currentYear - age;
+            const birthMonth = Math.floor(Math.random() * 12) + 1;
+            const birthDay = Math.floor(Math.random() * 28) + 1; // чтобы не было проблем с февралем
+            const birthDate = `${birthYear}-${birthMonth.toString().padStart(2, '0')}-${birthDay.toString().padStart(2, '0')}`;
+            
+            // Генерируем национальность
+            let nationality;
+            if (selectedCountry === 'any') {
+                nationality = randomData.nationalities[Math.floor(Math.random() * randomData.nationalities.length)];
+            } else {
+                // Сопоставляем страну с национальностью
+                const countryToNationality = {
+                    'Россия': 'Русский',
+                    'Украина': 'Украинец',
+                    'Беларусь': 'Белорус',
+                    'Казахстан': 'Казах',
+                    'США': 'Американец',
+                    'Германия': 'Немец',
+                    'Франция': 'Француз',
+                    'Великобритания': 'Англичанин',
+                    'Китай': 'Китаец',
+                    'Япония': 'Японец'
+                };
+                nationality = countryToNationality[selectedCountry] || 'Русский';
+            }
+            
+            // Генерируем адрес
+            let country = selectedCountry === 'any' ? 
+                Object.keys(randomData.cities)[Math.floor(Math.random() * Object.keys(randomData.cities).length)] : 
+                selectedCountry;
+            
+            const cities = randomData.cities[country] || randomData.cities['Россия'];
+            const city = cities[Math.floor(Math.random() * cities.length)];
+            const streetNumber = Math.floor(Math.random() * 100) + 1;
+            const apartmentNumber = Math.floor(Math.random() * 200) + 1;
+            const address = `г. ${city}, ул. ${getRandomStreetName()}, д. ${streetNumber}, кв. ${apartmentNumber}`;
+            
+            // Генерируем образование
+            const educations = ['среднее', 'среднее специальное', 'высшее', 'ученая степень'];
+            const educationWeights = [0.2, 0.3, 0.45, 0.05]; // Вероятности
+            const education = weightedRandom(educations, educationWeights);
+            
+            // Генерируем род занятий
+            const occupation = randomData.occupations[Math.floor(Math.random() * randomData.occupations.length)];
+            
+            // Генерируем семейное положение
+            const statuses = ['холост/не замужем', 'женат/замужем', 'в разводе', 'вдовец/вдова'];
+            const statusWeights = [0.3, 0.5, 0.15, 0.05]; // Вероятности
+            const status = weightedRandom(statuses, statusWeights);
+            
+            // Генерируем описание
+            const description = randomData.descriptions[Math.floor(Math.random() * randomData.descriptions.length)];
+            
+            // Заполняем поля
+            dossierFields.forEach(field => {
+                if (field.enabled) {
+                    switch(field.id) {
+                        case 'fullName':
+                            field.value = fullName;
+                            break;
+                        case 'birthDate':
+                            field.value = birthDate;
+                            break;
+                        case 'gender':
+                            field.value = gender;
+                            break;
+                        case 'nationality':
+                            field.value = nationality;
+                            break;
+                        case 'address':
+                            field.value = address;
+                            break;
+                        case 'education':
+                            field.value = education;
+                            break;
+                        case 'occupation':
+                            field.value = occupation;
+                            break;
+                        case 'status':
+                            field.value = status;
+                            break;
+                        case 'description':
+                            field.value = description;
+                            break;
+                    }
+                }
+            });
+            
+            // Генерируем случайные кастомные поля с правильными телефонными кодами
+            generateRandomCustomFields(country);
+            
+            // Обновляем форму
+            renderFields();
+            saveFieldsStateToStorage();
+            
+            // Создаем досье
+            generateDossier();
+        }
+        
+        function getRandomStreetName() {
+            const streetNames = ['Ленина', 'Пушкина', 'Гагарина', 'Советская', 'Мира', 'Центральная', 'Молодежная', 'Школьная', 'Садовая', 'Лесная', 'Речная', 'Горная', 'Солнечная', 'Зеленая', 'Новая', 'Старая', 'Красная', 'Синяя', 'Желтая', 'Белая'];
+            return streetNames[Math.floor(Math.random() * streetNames.length)];
+        }
+        
+        function weightedRandom(items, weights) {
+            let totalWeight = weights.reduce((a, b) => a + b, 0);
+            let random = Math.random() * totalWeight;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (random < weights[i]) {
+                    return items[i];
+                }
+                random -= weights[i];
+            }
+            
+            return items[items.length - 1];
+        }
+        
+        function generateRandomCustomFields(country) {
+            // Очищаем существующие кастомные поля
+            customFields = [];
+            
+            // Генерируем от 1 до 3 случайных кастомных полей
+            const numFields = Math.floor(Math.random() * 3) + 1;
+            
+            // Получаем телефонный код для страны
+            const phoneCode = randomData.phoneCodes[country] || '+7';
+            
+            const possibleFields = [
+                { label: 'Телефон', value: generateRandomPhone(phoneCode) },
+                { label: 'Email', value: generateRandomEmail() },
+                { label: 'Паспорт', value: generateRandomPassport(country) },
+                { label: 'Водительские права', value: generateRandomDriverLicense(country) },
+                { label: 'Автомобиль', value: generateRandomCar(country) },
+                { label: 'Хобби', value: generateRandomHobby() },
+                { label: 'Группа крови', value: generateRandomBloodType() },
+                { label: 'Социальные сети', value: generateRandomSocialMedia() }
+            ];
+            
+            // Выбираем случайные поля
+            const selectedIndices = new Set();
+            while (selectedIndices.size < numFields && selectedIndices.size < possibleFields.length) {
+                selectedIndices.add(Math.floor(Math.random() * possibleFields.length));
+            }
+            
+            // Создаем кастомные поля
+            selectedIndices.forEach(index => {
+                const fieldId = 'custom_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                customFields.push({
+                    id: fieldId,
+                    label: possibleFields[index].label,
+                    value: possibleFields[index].value,
+                    type: 'text'
+                });
+            });
+            
+            saveCustomFieldsToStorage();
+        }
+        
+        function generateRandomPhone(phoneCode) {
+            // Генерируем номер телефона в зависимости от кода страны
+            let number;
+            
+            if (phoneCode === '+7') {
+                // Россия, Казахстан
+                number = Math.floor(9000000000 + Math.random() * 1000000000).toString().substr(0, 10);
+                return `${phoneCode} (${number.substr(0, 3)}) ${number.substr(3, 3)}-${number.substr(6, 2)}-${number.substr(8, 2)}`;
+            } else if (phoneCode === '+375') {
+                // Беларусь
+                number = Math.floor(290000000 + Math.random() * 100000000).toString().substr(0, 9);
+                return `${phoneCode} (${number.substr(0, 2)}) ${number.substr(2, 3)}-${number.substr(5, 2)}-${number.substr(7, 2)}`;
+            } else if (phoneCode === '+380') {
+                // Украина
+                number = Math.floor(500000000 + Math.random() * 100000000).toString().substr(0, 9);
+                return `${phoneCode} (${number.substr(0, 2)}) ${number.substr(2, 3)}-${number.substr(5, 2)}-${number.substr(7, 2)}`;
+            } else if (phoneCode === '+1') {
+                // США
+                number = Math.floor(2000000000 + Math.random() * 8000000000).toString().substr(0, 10);
+                return `${phoneCode} (${number.substr(0, 3)}) ${number.substr(3, 3)}-${number.substr(6, 4)}`;
+            } else if (phoneCode === '+49') {
+                // Германия
+                number = Math.floor(1500000000 + Math.random() * 8500000000).toString().substr(0, 10);
+                return `${phoneCode} ${number.substr(0, 3)} ${number.substr(3, 7)}`;
+            } else if (phoneCode === '+33') {
+                // Франция
+                number = Math.floor(600000000 + Math.random() * 400000000).toString().substr(0, 9);
+                return `${phoneCode} ${number.substr(0, 1)} ${number.substr(1, 2)} ${number.substr(3, 2)} ${number.substr(5, 2)} ${number.substr(7, 2)}`;
+            } else if (phoneCode === '+44') {
+                // Великобритания
+                number = Math.floor(7400000000 + Math.random() * 2600000000).toString().substr(0, 10);
+                return `${phoneCode} ${number.substr(0, 4)} ${number.substr(4, 6)}`;
+            } else if (phoneCode === '+86') {
+                // Китай
+                number = Math.floor(13000000000 + Math.random() * 7000000000).toString().substr(0, 11);
+                return `${phoneCode} ${number.substr(0, 3)} ${number.substr(3, 4)} ${number.substr(7, 4)}`;
+            } else if (phoneCode === '+81') {
+                // Япония
+                number = Math.floor(9000000000 + Math.random() * 1000000000).toString().substr(0, 10);
+                return `${phoneCode} ${number.substr(0, 2)} ${number.substr(2, 4)} ${number.substr(6, 4)}`;
+            } else {
+                // Общий формат
+                number = Math.floor(1000000000 + Math.random() * 9000000000).toString().substr(0, 10);
+                return `${phoneCode} ${number.substr(0, 3)} ${number.substr(3, 3)} ${number.substr(6, 4)}`;
+            }
+        }
+        
+        function generateRandomEmail() {
+            const domains = ['gmail.com', 'mail.ru', 'yandex.ru', 'hotmail.com', 'outlook.com'];
+            const name = Math.random().toString(36).substr(2, 8);
+            const domain = domains[Math.floor(Math.random() * domains.length)];
+            return `${name}@${domain}`;
+        }
+        
+        function generateRandomPassport(country) {
+            if (country === 'Россия') {
+                const series = Math.floor(10 + Math.random() * 90);
+                const number = Math.floor(100000 + Math.random() * 900000);
+                return `${series} ${number}`;
+            } else if (country === 'Беларусь') {
+                const letters = 'АВЕКМНОРСТУХ';
+                const letter1 = letters[Math.floor(Math.random() * letters.length)];
+                const letter2 = letters[Math.floor(Math.random() * letters.length)];
+                const number = Math.floor(1000000 + Math.random() * 9000000);
+                return `${letter1}${letter2}${number}`;
+            } else if (country === 'Украина') {
+                const number = Math.floor(100000000 + Math.random() * 900000000);
+                return `${number}`;
+            } else if (country === 'США') {
+                const number = Math.floor(100000000 + Math.random() * 900000000);
+                return `${number}`;
+            } else {
+                const series = Math.floor(10 + Math.random() * 90);
+                const number = Math.floor(100000 + Math.random() * 900000);
+                return `${series} ${number}`;
+            }
+        }
+        
+        function generateRandomDriverLicense(country) {
+            if (country === 'Россия') {
+                const series = Math.floor(10 + Math.random() * 90);
+                const number = Math.floor(100000 + Math.random() * 900000);
+                return `${series} ${number}`;
+            } else if (country === 'Беларусь') {
+                const number = Math.floor(1000000 + Math.random() * 9000000);
+                return `AB${number}`;
+            } else {
+                const letters = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                const number = Math.floor(100000 + Math.random() * 900000);
+                return `${letters} ${number}`;
+            }
+        }
+        
+        function generateRandomCar(country) {
+            const brands = ['Toyota', 'Honda', 'Ford', 'BMW', 'Mercedes', 'Audi', 'Volkswagen', 'Hyundai', 'Kia', 'Lada'];
+            const models = {
+                'Toyota': ['Camry', 'Corolla', 'RAV4', 'Land Cruiser'],
+                'Honda': ['Civic', 'Accord', 'CR-V', 'Pilot'],
+                'Ford': ['Focus', 'Mondeo', 'Kuga', 'Explorer'],
+                'BMW': ['3 series', '5 series', 'X5', 'X3'],
+                'Mercedes': ['C-Class', 'E-Class', 'GLC', 'S-Class'],
+                'Audi': ['A4', 'A6', 'Q5', 'Q7'],
+                'Volkswagen': ['Polo', 'Passat', 'Tiguan', 'Touareg'],
+                'Hyundai': ['Solaris', 'Elantra', 'Tucson', 'Santa Fe'],
+                'Kia': ['Rio', 'Optima', 'Sportage', 'Sorento'],
+                'Lada': ['Vesta', 'Granta', 'XRAY', 'Niva']
+            };
+            
+            const brand = brands[Math.floor(Math.random() * brands.length)];
+            const model = models[brand][Math.floor(Math.random() * models[brand].length)];
+            
+            // Генерируем номерной знак в зависимости от страны
+            let licensePlate;
+            if (country === 'Россия') {
+                const letters = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                const numbers = Math.floor(100 + Math.random() * 900);
+                const region = Math.floor(1 + Math.random() * 99);
+                licensePlate = `${letters}${numbers}${region}`;
+            } else if (country === 'Беларусь') {
+                const numbers = Math.floor(1000 + Math.random() * 9000);
+                const letters = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                licensePlate = `${numbers}${letters}-7`;
+            } else if (country === 'Украина') {
+                const letters = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                const numbers = Math.floor(1000 + Math.random() * 9000);
+                const region = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                licensePlate = `${letters}${numbers}${region}`;
+            } else {
+                const letters = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26)) + 
+                              String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                const numbers = Math.floor(100 + Math.random() * 900);
+                licensePlate = `${letters}${numbers}`;
+            }
+            
+            return `${brand} ${model}, ${licensePlate}`;
+        }
+        
+        function generateRandomHobby() {
+            const hobbies = ['Фотография', 'Рисование', 'Игра на гитаре', 'Программирование', 'Спорт', 'Кулинария', 'Путешествия', 'Чтение', 'Садоводство', 'Рыбалка'];
+            return hobbies[Math.floor(Math.random() * hobbies.length)];
+        }
+        
+        function generateRandomBloodType() {
+            const types = ['I (0)', 'II (A)', 'III (B)', 'IV (AB)'];
+            const rh = ['+', '-'];
+            return `${types[Math.floor(Math.random() * types.length)]}${rh[Math.floor(Math.random() * rh.length)]}`;
+        }
+        
+        function generateRandomSocialMedia() {
+            const platforms = ['VK', 'Facebook', 'Instagram', 'Telegram', 'Twitter'];
+            const platform = platforms[Math.floor(Math.random() * platforms.length)];
+            const username = Math.random().toString(36).substr(2, 8);
+            return `${platform}: @${username}`;
+        }
+        
+        // ==================== Поиск по никнеймам ====================
+        function performSearch() {
+            const nickname = document.getElementById('nicknameSearch').value.trim();
+            const searchType = document.getElementById('searchType').value;
+            
+            if (!nickname) {
+                alert('Введите никнейм для поиска');
+                return;
+            }
+            
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '<div class="search-info"><h3>Выполняется поиск...</h3><p>Генерируем поисковые запросы для никнейма: <strong>' + nickname + '</strong></p></div>';
+            
+            // Имитация задержки поиска
+            setTimeout(() => {
+                const searchResults = generateSearchResults(nickname, searchType);
+                displaySearchResults(searchResults, nickname);
+            }, 1000);
+        }
+        
+        function generateSearchResults(nickname, searchType) {
+            const dorkTemplates = {
+                all: [
+                    { query: `"${nickname}" site:instagram.com`, description: 'Поиск профиля в Instagram', type: 'social' },
+                    { query: `"${nickname}" site:twitter.com`, description: 'Поиск профиля в Twitter/X', type: 'social' },
+                    { query: `"${nickname}" site:vk.com`, description: 'Поиск профиля ВКонтакте', type: 'social' },
+                    { query: `"${nickname}" site:github.com`, description: 'Поиск профиля на GitHub', type: 'code' },
+                    { query: `"${nickname}" site:reddit.com`, description: 'Поиск профиля на Reddit', type: 'social' },
+                    { query: `"${nickname}" filetype:pdf`, description: 'Поиск в PDF документах', type: 'forums' },
+                    { query: `intext:"${nickname}" inurl:profile`, description: 'Поиск на страницах профилей', type: 'all' },
+                    { query: `"@${nickname}" site:pastebin.com`, description: 'Поиск на Pastebin', type: 'leaks' },
+                    { query: `"${nickname}" site:forum.*`, description: 'Поиск на форумах', type: 'forums' },
+                    { query: `"${nickname}" site:*.ru`, description: 'Поиск на русскоязычных сайтах', type: 'all' }
+                ],
+                social: [
+                    { query: `"${nickname}" site:instagram.com`, description: 'Поиск профиля в Instagram', type: 'social' },
+                    { query: `"${nickname}" site:twitter.com`, description: 'Поиск профиля в Twitter/X', type: 'social' },
+                    { query: `"${nickname}" site:vk.com`, description: 'Поиск профиля ВКонтакте', type: 'social' },
+                    { query: `"${nickname}" site:facebook.com`, description: 'Поиск профиля в Facebook', type: 'social' },
+                    { query: `"${nickname}" site:reddit.com`, description: 'Поиск профиля на Reddit', type: 'social' },
+                    { query: `"${nickname}" site:tiktok.com`, description: 'Поиск профиля в TikTok', type: 'social' },
+                    { query: `"${nickname}" site:telegram.org`, description: 'Поиск в Telegram', type: 'social' }
+                ],
+                forums: [
+                    { query: `"${nickname}" site:forum.*`, description: 'Поиск на форумах', type: 'forums' },
+                    { query: `"${nickname}" inurl:forum`, description: 'Поиск на форумных страницах', type: 'forums' },
+                    { query: `"${nickname}" "регистрация" "форум"`, description: 'Поиск регистраций на форумах', type: 'forums' },
+                    { query: `"${nickname}" intext:"участник"`, description: 'Поиск участников сообществ', type: 'forums' },
+                    { query: `"${nickname}" "комментарий" "сайт"`, description: 'Поиск комментариев на сайтах', type: 'forums' }
+                ],
+                code: [
+                    { query: `"${nickname}" site:github.com`, description: 'Поиск профиля на GitHub', type: 'code' },
+                    { query: `"${nickname}" site:gitlab.com`, description: 'Поиск профиля на GitLab', type: 'code' },
+                    { query: `"${nickname}" site:stackoverflow.com`, description: 'Поиск на Stack Overflow', type: 'code' },
+                    { query: `"${nickname}" intext:"git"`, description: 'Поиск в репозиториях Git', type: 'code' },
+                    { query: `"${nickname}" filetype:py OR filetype:js OR filetype:java`, description: 'Поиск в исходном коде', type: 'code' }
+                ],
+                leaks: [
+                    { query: `"@${nickname}" site:pastebin.com`, description: 'Поиск на Pastebin', type: 'leaks' },
+                    { query: `"${nickname}" "утечка" "данные"`, description: 'Поиск утечек данных', type: 'leaks' },
+                    { query: `"${nickname}" "пароль" "логин"`, description: 'Поиск учетных данных', type: 'leaks' },
+                    { query: `"${nickname}" "база данных"`, description: 'Поиск в базах данных', type: 'leaks' },
+                    { query: `"${nickname}" "breach" OR "leak"`, description: 'Поиск утечек (англ.)', type: 'leaks' }
+                ]
+            };
+            
+            const templates = dorkTemplates[searchType] || dorkTemplates.all;
+            const results = [];
+            
+            // Выбираем случайные 5-7 запросов
+            const numResults = Math.min(templates.length, Math.floor(Math.random() * 3) + 5);
+            const usedIndices = new Set();
+            
+            while (usedIndices.size < numResults) {
+                const randomIndex = Math.floor(Math.random() * templates.length);
+                if (!usedIndices.has(randomIndex)) {
+                    usedIndices.add(randomIndex);
+                    const template = templates[randomIndex];
+                    
+                    // Добавляем немного реализма - случайное количество "найденных" результатов
+                    const foundCount = Math.floor(Math.random() * 1000);
+                    const hasResults = foundCount > 0;
+                    
+                    results.push({
+                        query: template.query,
+                        description: template.description,
+                        type: template.type,
+                        foundCount: foundCount,
+                        hasResults: hasResults,
+                        exampleUrl: hasResults ? generateExampleUrl(nickname, template.type) : null
+                    });
+                }
+            }
+            
+            return results;
+        }
+        
+        function generateExampleUrl(nickname, type) {
+            const baseUrls = {
+                social: `https://www.google.com/search?q="${encodeURIComponent(nickname)}"`,
+                forums: `https://www.google.com/search?q="${encodeURIComponent(nickname)}"+site:forum`,
+                code: `https://www.google.com/search?q="${encodeURIComponent(nickname)}"+site:github.com`,
+                leaks: `https://www.google.com/search?q="${encodeURIComponent(nickname)}"+pastebin`,
+                all: `https://www.google.com/search?q="${encodeURIComponent(nickname)}"`
+            };
+            
+            return baseUrls[type] || baseUrls.all;
+        }
+        
+        function displaySearchResults(results, nickname) {
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<div class="search-info"><h3>Результаты поиска</h3><p>По запросу <strong>' + nickname + '</strong> ничего не найдено.</p></div>';
+                return;
+            }
+            
+            let html = '<div class="search-info"><h3>Результаты поиска для: ' + nickname + '</h3>';
+            html += '<p>Найдено потенциальных источников информации: <strong>' + results.length + '</strong></p>';
+            html += '<p>Скопируйте запросы ниже и вставьте в поисковую систему Google</p></div>';
+            
+            results.forEach((result, index) => {
+                html += `
+                    <div class="search-result-item">
+                        <h4>${result.description}</h4>
+                        <p><strong>Поисковый запрос:</strong> <code>${result.query}</code></p>
+                        <p><strong>Найденных результатов:</strong> ${result.foundCount}</p>
+                        ${result.hasResults ? 
+                            `<a href="${result.exampleUrl}" target="_blank" class="search-result-link">
+                                <i class="fas fa-external-link-alt"></i> Выполнить поиск в Google
+                            </a>` : 
+                            '<p style="color: #ff5555;">Результатов не найдено</p>'
+                        }
+                    </div>
+                `;
+            });
+            
+            // Добавляем совет по безопасности
+            html += `
+                <div class="search-info">
+                    <h3><i class="fas fa-shield-alt"></i> Важно!</h3>
+                    <p>Используйте эти поисковые запросы только в законных целях. Не нарушайте права других пользователей и законодательство вашей страны.</p>
+                    <p>Рекомендуется использовать VPN для анонимного поиска информации.</p>
+                </div>
+            `;
+            
+            resultsContainer.innerHTML = html;
+        }
+        
+        // ==================== Генератор досье ====================
+        // Генерация случайного номера досье
+        function generateDossierNumber() {
+            const letters = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+            const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+            const randomNumber = Math.floor(100000 + Math.random() * 900000);
+            return `${randomLetter}-${randomNumber}`;
+        }
+        
+        // Форматирование даты
+        function formatDate(dateString) {
+            if (!dateString) return '—';
+            const date = new Date(dateString);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+        
+        // Получение текущей даты
+        function getCurrentDate() {
+            const now = new Date();
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+        
+        // Генерация досье
+        function generateDossier() {
+            // Получаем значение ФИО
+            const fullNameField = dossierFields.find(f => f.id === 'fullName');
+            const fullName = fullNameField.enabled ? fullNameField.value.trim() : '';
+            
+            if (!fullName && fullNameField.enabled) {
+                alert('Пожалуйста, введите ФИО для создания досье');
+                return;
+            }
+            
+            // Собираем данные из включенных полей
+            let dossierSections = {};
+            
+            // Группируем поля по секциям
+            const personalFields = ['fullName', 'birthDate', 'gender', 'nationality'];
+            const contactFields = ['address'];
+            const professionalFields = ['education', 'occupation'];
+            const additionalFields = ['status', 'description'];
+            
+            // Проверяем, есть ли включенные поля в каждой секции
+            const hasPersonalFields = personalFields.some(fieldId => {
+                const field = dossierFields.find(f => f.id === fieldId);
+                return field && field.enabled && field.value.trim() !== '';
+            });
+            
+            const hasContactFields = contactFields.some(fieldId => {
+                const field = dossierFields.find(f => f.id === fieldId);
+                return field && field.enabled && field.value.trim() !== '';
+            });
+            
+            const hasProfessionalFields = professionalFields.some(fieldId => {
+                const field = dossierFields.find(f => f.id === fieldId);
+                return field && field.enabled && field.value.trim() !== '';
+            });
+            
+            const hasAdditionalFields = additionalFields.some(fieldId => {
+                const field = dossierFields.find(f => f.id === fieldId);
+                return field && field.enabled && field.value.trim() !== '';
+            });
+            
+            const hasCustomFields = customFields.length > 0 && customFields.some(field => field.value.trim() !== '');
+            
+            // Формируем HTML для досье
+            let dossierHTML = `
+                <div class="dossier-header">
+                    <div class="photo-placeholder">
+                        <i class="fas fa-user-secret fa-4x" style="margin-bottom: 15px; color: #00ff00;"></i>
+                        <div>ФОТОГРАФИЯ</div>
+                    </div>
+                    <h2 class="dossier-title">ДОСЬЕ</h2>
+                    <p class="dossier-subtitle">Секретно. Для служебного пользования</p>
+                </div>
+                
+                <div class="dossier-content">
+            `;
+            
+            // Добавляем личные данные
+            if (hasPersonalFields) {
+                let personalHTML = `
+                    <div class="dossier-section">
+                        <h3><i class="fas fa-id-card"></i> Личные данные</h3>
+                `;
+                
+                personalFields.forEach(fieldId => {
+                    const field = dossierFields.find(f => f.id === fieldId);
+                    if (field && field.enabled) {
+                        let value = field.value || '—';
+                        if (fieldId === 'birthDate') {
+                            value = formatDate(value);
+                        }
+                        personalHTML += `
+                            <div class="dossier-item">
+                                <span class="dossier-label">${field.label}:</span> 
+                                <span class="dossier-value">${value}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                personalHTML += `</div>`;
+                dossierHTML += personalHTML;
+            }
+            
+            // Добавляем контактные данные
+            if (hasContactFields) {
+                let contactHTML = `
+                    <div class="dossier-section">
+                        <h3><i class="fas fa-map-marker-alt"></i> Контактные данные</h3>
+                `;
+                
+                contactFields.forEach(fieldId => {
+                    const field = dossierFields.find(f => f.id === fieldId);
+                    if (field && field.enabled) {
+                        contactHTML += `
+                            <div class="dossier-item">
+                                <span class="dossier-label">${field.label}:</span> 
+                                <span class="dossier-value">${field.value || '—'}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                contactHTML += `</div>`;
+                dossierHTML += contactHTML;
+            }
+            
+            // Добавляем профессиональные данные
+            if (hasProfessionalFields) {
+                let professionalHTML = `
+                    <div class="dossier-section">
+                        <h3><i class="fas fa-briefcase"></i> Профессиональные данные</h3>
+                `;
+                
+                professionalFields.forEach(fieldId => {
+                    const field = dossierFields.find(f => f.id === fieldId);
+                    if (field && field.enabled) {
+                        professionalHTML += `
+                            <div class="dossier-item">
+                                <span class="dossier-label">${field.label}:</span> 
+                                <span class="dossier-value">${field.value || '—'}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                professionalHTML += `</div>`;
+                dossierHTML += professionalHTML;
+            }
+            
+            // Добавляем дополнительную информацию
+            if (hasAdditionalFields) {
+                let additionalHTML = `
+                    <div class="dossier-section">
+                        <h3><i class="fas fa-info-circle"></i> Дополнительная информация</h3>
+                `;
+                
+                additionalFields.forEach(fieldId => {
+                    const field = dossierFields.find(f => f.id === fieldId);
+                    if (field && field.enabled) {
+                        additionalHTML += `
+                            <div class="dossier-item">
+                                <span class="dossier-label">${field.label}:</span> 
+                                <span class="dossier-value">${field.value || '—'}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                additionalHTML += `</div>`;
+                dossierHTML += additionalHTML;
+            }
+            
+            // Добавляем кастомные поля
+            if (hasCustomFields) {
+                let customHTML = `
+                    <div class="dossier-section">
+                        <h3><i class="fas fa-list-alt"></i> Дополнительные данные</h3>
+                `;
+                
+                customFields.forEach(field => {
+                    if (field.value.trim() !== '') {
+                        customHTML += `
+                            <div class="dossier-item">
+                                <span class="dossier-label">${field.label || 'Поле'}:</span> 
+                                <span class="dossier-value">${field.value}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                customHTML += `</div>`;
+                dossierHTML += customHTML;
+            }
+            
+            dossierHTML += `
+                </div>
+                
+                <div class="dossier-footer">
+                    <div class="dossier-item">
+                        <span class="dossier-label">Дата составления:</span> 
+                        <span class="dossier-value">${getCurrentDate()}</span>
+                    </div>
+                    <div class="dossier-item">
+                        <span class="dossier-label">Досье №:</span> 
+                        <span class="dossier-value">${generateDossierNumber()}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Вставляем досье в модальное окно
+            document.getElementById('dossierOutput').innerHTML = dossierHTML;
+            
+            // Открываем модальное окно
+            document.getElementById('dossierModal').style.display = 'flex';
+        }
+        
+        // Заполнение примера данных
+        function fillExampleData() {
+            // Устанавливаем значения для стандартных полей
+            dossierFields.forEach(field => {
+                switch(field.id) {
+                    case 'fullName':
+                        field.value = 'Иванов Иван Иванович';
+                        field.enabled = true;
+                        break;
+                    case 'birthDate':
+                        field.value = '1990-05-15';
+                        field.enabled = true;
+                        break;
+                    case 'gender':
+                        field.value = 'мужской';
+                        field.enabled = true;
+                        break;
+                    case 'nationality':
+                        field.value = 'Русский';
+                        field.enabled = true;
+                        break;
+                    case 'address':
+                        field.value = 'г. Москва, ул. Ленина, д. 25, кв. 47';
+                        field.enabled = true;
+                        break;
+                    case 'education':
+                        field.value = 'высшее';
+                        field.enabled = true;
+                        break;
+                    case 'occupation':
+                        field.value = 'Программист';
+                        field.enabled = true;
+                        break;
+                    case 'status':
+                        field.value = 'женат/замужем';
+                        field.enabled = true;
+                        break;
+                    case 'description':
+                        field.value = 'Высокий, спортивного телосложения. Увлекается программированием, чтением и туризмом. Ответственный, пунктуальный, коммуникабельный. Имеет связи в IT-индустрии. Подозревается в утечке корпоративных данных.';
+                        field.enabled = true;
+                        break;
+                }
+            });
+            
+            // Добавляем пример кастомных полей
+            customFields = [
+                { id: 'custom_1', label: 'Телефон', value: '+7 (999) 123-45-67', type: 'text' },
+                { id: 'custom_2', label: 'Email', value: 'ivanov@example.com', type: 'text' },
+                { id: 'custom_3', label: 'Паспорт', value: '45 12 345678', type: 'text' }
+            ];
+            
+            renderFields();
+            saveFieldsStateToStorage();
+            saveCustomFieldsToStorage();
+        }
+        
+        // Закрытие модального окна
+        function closeModal() {
+            document.getElementById('dossierModal').style.display = 'none';
+        }
+        
+        // Печать досье
+        function printDossier() {
+            const printWindow = window.open('', '_blank');
+            const dossierContent = document.getElementById('dossierOutput').innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="ru">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Досье</title>
+                    <style>
+                        body { 
+                            font-family: 'Courier New', monospace; 
+                            line-height: 1.6; 
+                            color: #000; 
+                            padding: 30px; 
+                            max-width: 1000px; 
+                            margin: 0 auto; 
+                            background: #f5f5f5;
+                        }
+                        .dossier-template {
+                            background: white;
+                            border-radius: 10px;
+                            padding: 40px;
+                            border: 2px solid #00ff00;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                        }
+                        .dossier-header { 
+                            text-align: center; 
+                            margin-bottom: 35px; 
+                            padding-bottom: 25px; 
+                            border-bottom: 3px solid #00ff00; 
+                            position: relative;
+                        }
+                        .dossier-header::after {
+                            content: 'CONFIDENTIAL';
+                            position: absolute;
+                            bottom: -12px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            background: white;
+                            color: #00ff00;
+                            padding: 5px 20px;
+                            font-size: 12px;
+                            letter-spacing: 3px;
+                            border-radius: 3px;
+                            border: 1px solid #00ff00;
+                        }
+                        .dossier-title { 
+                            font-size: 28px; 
+                            margin-bottom: 8px; 
+                            text-transform: uppercase; 
+                            letter-spacing: 2px;
+                            color: #333;
+                        }
+                        .dossier-subtitle { 
+                            font-size: 14px; 
+                            color: #666; 
+                            letter-spacing: 1px;
+                        }
+                        .photo-placeholder { 
+                            width: 200px; 
+                            height: 240px; 
+                            background: #f0f0f0; 
+                            margin: 0 auto 25px; 
+                            border: 2px solid #ccc;
+                            border-radius: 10px;
+                            display: flex; 
+                            align-items: center; 
+                            justify-content: center; 
+                            font-size: 14px;
+                            color: #666;
+                            flex-direction: column;
+                        }
+                        .dossier-content { 
+                            display: grid; 
+                            grid-template-columns: repeat(2, 1fr); 
+                            gap: 30px; 
+                            margin-bottom: 35px; 
+                        }
+                        .dossier-section { 
+                            margin-bottom: 25px; 
+                        }
+                        .dossier-section h3 { 
+                            font-size: 18px; 
+                            margin-bottom: 15px; 
+                            border-bottom: 1px solid #ddd; 
+                            padding-bottom: 8px; 
+                            color: #00ff00;
+                        }
+                        .dossier-item { 
+                            margin-bottom: 12px; 
+                            display: flex; 
+                            padding: 8px 0;
+                            border-bottom: 1px dashed #eee;
+                        }
+                        .dossier-label { 
+                            font-weight: bold; 
+                            min-width: 200px; 
+                            color: #555;
+                        }
+                        .dossier-footer { 
+                            margin-top: 40px; 
+                            padding-top: 25px; 
+                            border-top: 1px solid #ddd; 
+                            display: flex; 
+                            justify-content: space-between; 
+                            font-size: 16px;
+                        }
+                        @media print {
+                            body { padding: 0; background: white; }
+                            .dossier-template { box-shadow: none; border: 1px solid #ccc; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="dossier-template">
+                        ${dossierContent}
+                    </div>
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+        }
+        
+        // Скачивание досье как изображение - исправленная версия
+        function downloadDossierAsImage() {
+            const dossierElement = document.getElementById('dossierOutput');
+            
+            // Используем html2canvas для создания изображения
+            html2canvas(dossierElement, {
+                scale: 2,
+                backgroundColor: '#000000',
+                useCORS: true,
+                logging: false,
+                allowTaint: true
+            }).then(canvas => {
+                // Создаем ссылку для скачивания
+                const link = document.createElement('a');
+                const fullNameField = dossierFields.find(f => f.id === 'fullName');
+                const fullName = fullNameField.enabled ? fullNameField.value.trim() : 'неизвестно';
+                const safeFileName = fullName.replace(/[^a-zа-яё0-9]/gi, '_').toLowerCase();
+                link.download = `досье_${safeFileName || 'неизвестно'}_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(error => {
+                console.error('Ошибка при создании изображения:', error);
+                alert('Не удалось создать изображение. Попробуйте использовать функцию печати.');
+            });
+        }
+        
+        // ==================== Графы связей ====================
+        let graphData = {
+            nodes: [],
+            connections: []
+        };
+        
+        let selectedNode = null;
+        let selectedNodes = [];
+        let selectedConnection = null;
+        let isConnectingMode = false;
+        let canvas, ctx;
+        let mouse = { x: 0, y: 0, down: false };
+        let offset = { x: 0, y: 0 };
+        let draggingNode = null;
+        
+        // Инициализация инструмента графов
+        function initGraphTool() {
+            canvas = document.getElementById('graphCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Загрузка сохраненного графа
+            loadGraphFromStorage();
+            
+            // Назначаем обработчики событий
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('dblclick', handleDoubleClick);
+            
+            document.getElementById('addNodeBtn').addEventListener('click', addNodeAtCenter);
+            document.getElementById('connectNodesBtn').addEventListener('click', toggleConnectingMode);
+            document.getElementById('deleteSelectedBtn').addEventListener('click', deleteSelected);
+            document.getElementById('clearGraphBtn').addEventListener('click', clearGraph);
+            document.getElementById('saveGraphBtn').addEventListener('click', saveGraph);
+            document.getElementById('loadGraphBtn').addEventListener('click', loadGraph);
+            document.getElementById('saveNodeBtn').addEventListener('click', saveNodeChanges);
+            document.getElementById('closeNodeInfo').addEventListener('click', closeNodeInfo);
+            
+            // Инициализация размеров канваса
+            resizeCanvas();
+            drawGraph();
+            
+            // Добавляем несколько узлов по умолчанию
+            if (graphData.nodes.length === 0) {
+                addDefaultNodes();
+            }
+        }
+        
+        // Изменение размера канваса
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawGraph();
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Обработчики событий мыши
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.down = true;
+            
+            // Проверяем, кликнули ли на узел
+            const node = getNodeAt(mouse.x, mouse.y);
+            const connection = getConnectionAt(mouse.x, mouse.y);
+            
+            if (connection) {
+                // Клик на связь
+                selectedConnection = connection;
+                selectedNode = null;
+                selectedNodes = [];
+                showConnectionInfo(connection);
+                drawGraph();
+                return;
+            }
+            
+            if (node) {
+                // Клик на узел
+                if (isConnectingMode) {
+                    // Режим соединения узлов
+                    if (!selectedNodes.includes(node)) {
+                        selectedNodes.push(node);
+                        
+                        if (selectedNodes.length === 2) {
+                            // Соединяем два выбранных узла
+                            addConnection(selectedNodes[0], selectedNodes[1]);
+                            selectedNodes = [];
+                            isConnectingMode = false;
+                            document.getElementById('connectNodesBtn').classList.remove('active');
+                            document.getElementById('connectNodesBtn').innerHTML = '<i class="fas fa-link"></i> Соединить узлы';
+                        }
+                    }
+                } else {
+                    // Обычный выбор узла
+                    selectedNode = node;
+                    selectedConnection = null;
+                    draggingNode = node;
+                    showNodeInfo(node);
+                    
+                    // Сброс смещения для перетаскивания
+                    offset.x = mouse.x - node.x;
+                    offset.y = mouse.y - node.y;
+                }
+                
+                drawGraph();
+                return;
+            }
+            
+            // Клик на пустое место
+            selectedNode = null;
+            selectedNodes = [];
+            selectedConnection = null;
+            closeNodeInfo();
+            drawGraph();
+        }
+        
+        function handleMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            
+            if (mouse.down && draggingNode) {
+                // Перетаскивание узла
+                draggingNode.x = mouse.x - offset.x;
+                draggingNode.y = mouse.y - offset.y;
+                drawGraph();
+            }
+        }
+        
+        function handleMouseUp() {
+            mouse.down = false;
+            draggingNode = null;
+        }
+        
+        function handleDoubleClick(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Добавляем новый узел в место двойного клика
+            addNode(x, y);
+        }
+        
+        // Функции для работы с узлами
+        function getNodeAt(x, y) {
+            for (let i = graphData.nodes.length - 1; i >= 0; i--) {
+                const node = graphData.nodes[i];
+                const distance = Math.sqrt((node.x - x) ** 2 + (node.y - y) ** 2);
+                if (distance <= node.radius) {
+                    return node;
+                }
+            }
+            return null;
+        }
+        
+        function addNode(x, y) {
+            const nodeId = 'node_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const colors = ['#00ff00', '#ff00ff', '#ffff00', '#00ffff', '#ff8000'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            const node = {
+                id: nodeId,
+                x: x,
+                y: y,
+                radius: 30,
+                name: 'Новый узел',
+                role: 'Персона',
+                color: randomColor,
+                notes: ''
+            };
+            
+            graphData.nodes.push(node);
+            selectedNode = node;
+            showNodeInfo(node);
+            drawGraph();
+            saveGraphToStorage();
+            
+            return node;
+        }
+        
+        function addNodeAtCenter() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            addNode(centerX, centerY);
+        }
+        
+        function addDefaultNodes() {
+            const nodes = [
+                { x: canvas.width * 0.3, y: canvas.height * 0.4, name: 'Иванов И.И.', role: 'Подозреваемый', color: '#00ff00' },
+                { x: canvas.width * 0.5, y: canvas.height * 0.3, name: 'Петров П.П.', role: 'Свидетель', color: '#ff00ff' },
+                { x: canvas.width * 0.7, y: canvas.height * 0.4, name: 'Сидоров С.С.', role: 'Соучастник', color: '#ffff00' },
+                { x: canvas.width * 0.4, y: canvas.height * 0.6, name: 'Смирнова А.А.', role: 'Пострадавшая', color: '#00ffff' },
+                { x: canvas.width * 0.6, y: canvas.height * 0.6, name: 'Кузнецов Д.Д.', role: 'Следователь', color: '#ff8000' }
+            ];
+            
+            nodes.forEach(nodeData => {
+                const nodeId = 'node_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                graphData.nodes.push({
+                    id: nodeId,
+                    x: nodeData.x,
+                    y: nodeData.y,
+                    radius: 30,
+                    name: nodeData.name,
+                    role: nodeData.role,
+                    color: nodeData.color,
+                    notes: ''
+                });
+            });
+            
+            // Добавляем несколько связей по умолчанию
+            if (graphData.nodes.length >= 3) {
+                addConnection(graphData.nodes[0], graphData.nodes[1], 'Знакомство');
+                addConnection(graphData.nodes[1], graphData.nodes[2], 'Деловые связи');
+                addConnection(graphData.nodes[0], graphData.nodes[3], 'Семейные связи');
+                addConnection(graphData.nodes[3], graphData.nodes[4], 'Контакты');
+            }
+            
+            drawGraph();
+        }
+        
+        // Функции для работы со связями
+        function getConnectionAt(x, y) {
+            for (const connection of graphData.connections) {
+                const node1 = graphData.nodes.find(n => n.id === connection.node1Id);
+                const node2 = graphData.nodes.find(n => n.id === connection.node2Id);
+                
+                if (!node1 || !node2) continue;
+                
+                // Проверяем расстояние от точки до линии
+                const distance = distanceToLineSegment(x, y, node1.x, node1.y, node2.x, node2.y);
+                if (distance < 5) {
+                    return connection;
+                }
+            }
+            return null;
+        }
+        
+        function distanceToLineSegment(px, py, x1, y1, x2, y2) {
+            const A = px - x1;
+            const B = py - y1;
+            const C = x2 - x1;
+            const D = y2 - y1;
+            
+            const dot = A * C + B * D;
+            const lenSq = C * C + D * D;
+            let param = -1;
+            
+            if (lenSq !== 0) {
+                param = dot / lenSq;
+            }
+            
+            let xx, yy;
+            
+            if (param < 0) {
+                xx = x1;
+                yy = y1;
+            } else if (param > 1) {
+                xx = x2;
+                yy = y2;
+            } else {
+                xx = x1 + param * C;
+                yy = y1 + param * D;
+            }
+            
+            const dx = px - xx;
+            const dy = py - yy;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+        
+        function addConnection(node1, node2, type = 'Связь') {
+            // Проверяем, не существует ли уже такая связь
+            const existingConnection = graphData.connections.find(conn => 
+                (conn.node1Id === node1.id && conn.node2Id === node2.id) ||
+                (conn.node1Id === node2.id && conn.node2Id === node1.id)
+            );
+            
+            if (existingConnection) {
+                alert('Связь между этими узлами уже существует!');
+                return;
+            }
+            
+            const connectionId = 'conn_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const connection = {
+                id: connectionId,
+                node1Id: node1.id,
+                node2Id: node2.id,
+                type: type,
+                color: '#00aa00'
+            };
+            
+            graphData.connections.push(connection);
+            drawGraph();
+            saveGraphToStorage();
+            
+            return connection;
+        }
+        
+        function toggleConnectingMode() {
+            isConnectingMode = !isConnectingMode;
+            selectedNodes = [];
+            
+            if (isConnectingMode) {
+                document.getElementById('connectNodesBtn').classList.add('active');
+                document.getElementById('connectNodesBtn').innerHTML = '<i class="fas fa-times"></i> Отменить соединение';
+            } else {
+                document.getElementById('connectNodesBtn').classList.remove('active');
+                document.getElementById('connectNodesBtn').innerHTML = '<i class="fas fa-link"></i> Соединить узлы';
+            }
+        }
+        
+        // Удаление выбранных элементов
+        function deleteSelected() {
+            if (selectedNode) {
+                // Удаляем узел и все связанные с ним связи
+                graphData.nodes = graphData.nodes.filter(node => node.id !== selectedNode.id);
+                graphData.connections = graphData.connections.filter(conn => 
+                    conn.node1Id !== selectedNode.id && conn.node2Id !== selectedNode.id
+                );
+                selectedNode = null;
+                closeNodeInfo();
+            }
+            
+            if (selectedConnection) {
+                // Удаляем связь
+                graphData.connections = graphData.connections.filter(conn => conn.id !== selectedConnection.id);
+                selectedConnection = null;
+            }
+            
+            drawGraph();
+            saveGraphToStorage();
+        }
+        
+        // Очистка графа
+        function clearGraph() {
+            if (confirm('Вы уверены, что хотите очистить весь граф? Все данные будут удалены.')) {
+                graphData = { nodes: [], connections: [] };
+                selectedNode = null;
+                selectedNodes = [];
+                selectedConnection = null;
+                closeNodeInfo();
+                drawGraph();
+                localStorage.removeItem('graphData');
+            }
+        }
+        
+        // Сохранение и загрузка графа
+        function saveGraph() {
+            const dataStr = JSON.stringify(graphData);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'граф_связей.json';
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        function loadGraph() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const loadedData = JSON.parse(event.target.result);
+                        graphData = loadedData;
+                        selectedNode = null;
+                        selectedNodes = [];
+                        selectedConnection = null;
+                        closeNodeInfo();
+                        drawGraph();
+                        saveGraphToStorage();
+                    } catch (error) {
+                        alert('Ошибка загрузки файла: неверный формат данных');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+        
+        function saveGraphToStorage() {
+            localStorage.setItem('graphData', JSON.stringify(graphData));
+        }
+        
+        function loadGraphFromStorage() {
+            const savedData = localStorage.getItem('graphData');
+            if (savedData) {
+                try {
+                    graphData = JSON.parse(savedData);
+                } catch (error) {
+                    console.error('Ошибка загрузки графа из localStorage:', error);
+                }
+            }
+        }
+        
+        // Отображение информации об узле
+        function showNodeInfo(node) {
+            document.getElementById('nodeName').value = node.name;
+            document.getElementById('nodeRole').value = node.role;
+            document.getElementById('nodeColor').value = node.color;
+            document.getElementById('nodeNotes').value = node.notes;
+            document.getElementById('nodeInfo').style.display = 'block';
+        }
+        
+        function closeNodeInfo() {
+            document.getElementById('nodeInfo').style.display = 'none';
+        }
+        
+        function saveNodeChanges() {
+            if (selectedNode) {
+                selectedNode.name = document.getElementById('nodeName').value;
+                selectedNode.role = document.getElementById('nodeRole').value;
+                selectedNode.color = document.getElementById('nodeColor').value;
+                selectedNode.notes = document.getElementById('nodeNotes').value;
+                drawGraph();
+                saveGraphToStorage();
+            }
+        }
+        
+        function showConnectionInfo(connection) {
+            const node1 = graphData.nodes.find(n => n.id === connection.node1Id);
+            const node2 = graphData.nodes.find(n => n.id === connection.node2Id);
+            
+            const newType = prompt('Измените тип связи:', connection.type);
+            if (newType !== null) {
+                connection.type = newType;
+                drawGraph();
+                saveGraphToStorage();
+            }
+        }
+        
+        // Отрисовка графа
+        function drawGraph() {
+            // Очищаем канвас
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Отрисовываем фон
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Отрисовываем сетку
+            drawGrid();
+            
+            // Отрисовываем связи
+            graphData.connections.forEach(connection => {
+                const node1 = graphData.nodes.find(n => n.id === connection.node1Id);
+                const node2 = graphData.nodes.find(n => n.id === connection.node2Id);
+                
+                if (!node1 || !node2) return;
+                
+                // Определяем цвет связи
+                let lineColor = connection.color;
+                let lineWidth = 2;
+                
+                if (selectedConnection && selectedConnection.id === connection.id) {
+                    lineColor = '#00ff00';
+                    lineWidth = 4;
+                }
+                
+                // Рисуем линию
+                ctx.beginPath();
+                ctx.moveTo(node1.x, node1.y);
+                ctx.lineTo(node2.x, node2.y);
+                ctx.strokeStyle = lineColor;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+                
+                // Рисуем стрелку
+                drawArrow(node1.x, node1.y, node2.x, node2.y, lineColor);
+                
+                // Подписываем связь
+                const midX = (node1.x + node2.x) / 2;
+                const midY = (node1.y + node2.y) / 2;
+                
+                ctx.fillStyle = lineColor;
+                ctx.font = 'bold 14px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(connection.type, midX, midY - 10);
+            });
+            
+            // Отрисовываем узлы
+            graphData.nodes.forEach(node => {
+                // Определяем цвет узла
+                let nodeColor = node.color;
+                let borderColor = '#ffffff';
+                let borderWidth = 2;
+                
+                if (selectedNode && selectedNode.id === node.id) {
+                    borderColor = '#00ff00';
+                    borderWidth = 4;
+                }
+                
+                if (selectedNodes.includes(node)) {
+                    borderColor = '#ff00ff';
+                    borderWidth = 4;
+                }
+                
+                // Рисуем узел
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                ctx.fillStyle = nodeColor;
+                ctx.fill();
+                
+                ctx.lineWidth = borderWidth;
+                ctx.strokeStyle = borderColor;
+                ctx.stroke();
+                
+                // Подписываем узел
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(node.name, node.x, node.y - node.radius - 15);
+                
+                ctx.fillStyle = '#00aa00';
+                ctx.font = '14px Courier New';
+                ctx.fillText(node.role, node.x, node.y + node.radius + 20);
+            });
+            
+            // Если в режиме соединения, показываем инструкцию
+            if (isConnectingMode) {
+                ctx.fillStyle = '#00ff00';
+                ctx.font = 'bold 18px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('Выберите два узла для соединения', canvas.width / 2, 35);
+                
+                ctx.fillStyle = '#00aa00';
+                ctx.font = '14px Courier New';
+                ctx.fillText('Выбрано узлов: ' + selectedNodes.length, canvas.width / 2, 60);
+            }
+        }
+        
+        // Отрисовка сетки
+        function drawGrid() {
+            const gridSize = 50;
+            const gridColor = 'rgba(0, 100, 0, 0.3)';
+            
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            
+            // Вертикальные линии
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Горизонтальные линии
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+        
+        // Отрисовка стрелки
+        function drawArrow(fromX, fromY, toX, toY, color) {
+            const headlen = 15;
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const angle = Math.atan2(dy, dx);
+            
+            // Смещаем конец стрелки, чтобы она не перекрывала узел
+            const nodeRadius = 30;
+            const adjustedToX = toX - Math.cos(angle) * nodeRadius;
+            const adjustedToY = toY - Math.sin(angle) * nodeRadius;
+            
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            
+            // Рисуем стрелку
+            ctx.beginPath();
+            ctx.moveTo(adjustedToX, adjustedToY);
+            ctx.lineTo(
+                adjustedToX - headlen * Math.cos(angle - Math.PI / 6),
+                adjustedToY - headlen * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.moveTo(adjustedToX, adjustedToY);
+            ctx.lineTo(
+                adjustedToX - headlen * Math.cos(angle + Math.PI / 6),
+                adjustedToY - headlen * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.stroke();
+        }
+    </script>
+    
+    <!-- Библиотека html2canvas для создания скриншота -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</body>
+</html>
